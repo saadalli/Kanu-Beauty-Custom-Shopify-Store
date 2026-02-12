@@ -1,0 +1,532 @@
+{% comment %}
+  Real Results Section
+  Displays customer transformations in a grid with images, quotes, names, and ratings.
+  Typography: Playfair Display (headings), Figtree (body text).
+{% endcomment %}
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..800;1,300..800&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+
+<style>
+  .real-results-section {
+    background: {{ section.settings.section_bg_color }};
+    padding: 80px 20px;
+    font-family: 'Figtree', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  .results-container {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .results-header {
+    text-align: center;
+    margin-bottom: 50px;
+  }
+
+  .results-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: {{ section.settings.heading_size }}px;
+    font-weight: {{ section.settings.heading_weight }};
+    color: {{ section.settings.heading_color }};
+    margin-bottom: {{ section.settings.heading_spacing }}px;
+    line-height: 1.2;
+    letter-spacing: {{ section.settings.heading_letter_spacing | times: 0.01 }}em;
+  }
+
+  .results-subtitle {
+    font-family: 'Figtree', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: {{ section.settings.subtitle_size }}px;
+    color: {{ section.settings.subtitle_color }};
+    max-width: 800px;
+    margin: 0 auto {{ section.settings.subtitle_spacing }}px;
+    line-height: 1.6;
+  }
+
+  .results-cta {
+    display: inline-block;
+    background: {{ section.settings.button_bg_color }};
+    color: white;
+    padding: 14px 32px;
+    border-radius: {{ section.settings.button_roundedness }}px;
+    text-decoration: none;
+    font-family: 'Figtree', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: {{ section.settings.button_text_size }}px;
+    font-weight: 600;
+    transition: background 0.3s ease;
+  }
+
+  .results-cta:hover {
+    background: #7a1827;
+  }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+  }
+
+  .result-card {
+    background: {{ section.settings.card_bg_color }};
+    border-radius: {{ section.settings.card_roundedness }}px;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .result-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  }
+
+  .result-image {
+    width: 100%;
+    height: 280px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .result-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .result-content {
+    padding: 20px;
+  }
+
+  .result-quote {
+    font-family: 'Figtree', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: {{ section.settings.quote_size }}px;
+    font-style: italic;
+    line-height: 1.5;
+    color: {{ section.settings.quote_color }};
+    margin-bottom: 14px;
+    min-height: 42px;
+  }
+
+  .result-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .result-author {
+    font-family: 'Figtree', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: {{ section.settings.author_size }}px;
+    color: {{ section.settings.author_color }};
+    font-weight: 500;
+  }
+
+  .result-rating {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Figtree', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: {{ section.settings.rating_size }}px;
+    color: {{ section.settings.rating_color }};
+    font-weight: 600;
+  }
+
+  .star-icon {
+    width: 16px;
+    height: 16px;
+    fill: #d4776f;
+  }
+
+  @media (max-width: 968px) {
+    .real-results-section {
+      padding: 60px 20px;
+    }
+
+    .results-title {
+      font-size: {{ section.settings.heading_size | times: 0.76 | round }}px;
+    }
+
+    .results-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .results-title {
+      font-size: {{ section.settings.heading_size | times: 0.67 | round }}px;
+    }
+
+    .results-subtitle {
+      font-size: {{ section.settings.subtitle_size | times: 0.93 | round }}px;
+    }
+
+    .results-grid {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .result-image {
+      height: 320px;
+    }
+
+    .result-content {
+      padding: 18px;
+    }
+
+    .result-quote {
+      font-size: {{ section.settings.quote_size | times: 0.93 | round }}px;
+      min-height: 40px;
+    }
+  }
+</style>
+
+<section class="real-results-section">
+  <div class="results-container">
+    <!-- Header -->
+    <div class="results-header">
+      <h2 class="results-title">
+        {{ section.settings.title | default: 'Real Results Through Consistent Care' }}
+      </h2>
+      <p class="results-subtitle">
+        {{ section.settings.subtitle | default: 'These transformations reflect real routines and real timelines — results achieved through patience, care, and consistency.' }}
+      </p>
+      {% if section.settings.button_text != blank %}
+        <a href="{{ section.settings.button_link }}" class="results-cta">
+          {{ section.settings.button_text }}
+        </a>
+      {% endif %}
+    </div>
+
+    <!-- Results Grid -->
+    <div class="results-grid">
+      {% for block in section.blocks %}
+        <div class="result-card" {{ block.shopify_attributes }}>
+          <div class="result-image">
+            {% if block.settings.image != blank %}
+              {{ block.settings.image | image_url: width: 800 | image_tag: loading: 'lazy', alt: block.settings.author_name }}
+            {% else %}
+              <img src="https://via.placeholder.com/800x800/E5E5E5/666666?text=Result+Image" alt="{{ block.settings.author_name }}" loading="lazy">
+            {% endif %}
+          </div>
+          <div class="result-content">
+            <p class="result-quote">"{{ block.settings.quote }}"</p>
+            <div class="result-footer">
+              <div class="result-author">{{ block.settings.author_name }}</div>
+              {% if block.settings.rating != blank %}
+                <div class="result-rating">
+                  <svg class="star-icon" viewBox="0 0 24 24">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                  </svg>
+                  {{ block.settings.rating }}
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Real Results",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "paragraph",
+      "content": "Heading uses Playfair Display · Body text uses Figtree"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size",
+      "min": 24,
+      "max": 72,
+      "step": 2,
+      "unit": "px",
+      "default": 42
+    },
+    {
+      "type": "select",
+      "id": "heading_weight",
+      "label": "Heading weight",
+      "options": [
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semi bold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "range",
+      "id": "heading_letter_spacing",
+      "label": "Heading letter spacing",
+      "min": -2,
+      "max": 5,
+      "step": 1,
+      "unit": "×0.01em",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "heading_spacing",
+      "label": "Space below heading",
+      "min": 8,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#2c2c2c"
+    },
+    {
+      "type": "range",
+      "id": "subtitle_size",
+      "label": "Subtitle size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "subtitle_spacing",
+      "label": "Space below subtitle",
+      "min": 16,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "color",
+      "id": "subtitle_color",
+      "label": "Subtitle color",
+      "default": "#5a5a5a"
+    },
+    {
+      "type": "range",
+      "id": "quote_size",
+      "label": "Quote text size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "quote_color",
+      "label": "Quote text color",
+      "default": "#2c2c2c"
+    },
+    {
+      "type": "range",
+      "id": "author_size",
+      "label": "Author name size",
+      "min": 12,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "author_color",
+      "label": "Author name color",
+      "default": "#5a5a5a"
+    },
+    {
+      "type": "range",
+      "id": "rating_size",
+      "label": "Rating text size",
+      "min": 12,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "rating_color",
+      "label": "Rating text color",
+      "default": "#2c2c2c"
+    },
+    {
+      "type": "range",
+      "id": "button_text_size",
+      "label": "Button text size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "header",
+      "content": "Section styling"
+    },
+    {
+      "type": "color_background",
+      "id": "section_bg_color",
+      "label": "Section background",
+      "default": "linear-gradient(180deg, rgba(255, 255, 255, 1) 0%, rgba(248, 245, 240, 1) 100%)"
+    },
+    {
+      "type": "color",
+      "id": "card_bg_color",
+      "label": "Card background color",
+      "default": "#faf8f4"
+    },
+    {
+      "type": "range",
+      "id": "card_roundedness",
+      "label": "Card roundedness",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Header content"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Real Results Through Consistent Care"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "These transformations reflect real routines and real timelines — results achieved through patience, care, and consistency."
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button text",
+      "default": "See Real Transformations"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "color",
+      "id": "button_bg_color",
+      "label": "Button background color",
+      "default": "#941E31"
+    },
+    {
+      "type": "range",
+      "id": "button_roundedness",
+      "label": "Button roundedness",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 25
+    }
+  ],
+  "blocks": [
+    {
+      "type": "result",
+      "name": "Result Card",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Result Image"
+        },
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "Customer Quote",
+          "default": "Slow, steady, real and best results."
+        },
+        {
+          "type": "text",
+          "id": "author_name",
+          "label": "Customer Name",
+          "default": "Customer Name"
+        },
+        {
+          "type": "text",
+          "id": "rating",
+          "label": "Rating (e.g., 4.8/5.0)",
+          "default": "4.8/5.0"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Real Results",
+      "blocks": [
+        {
+          "type": "result",
+          "settings": {
+            "quote": "Slow, steady, real and best results.",
+            "author_name": "Sophia C.",
+            "rating": "4.8/5.0"
+          }
+        },
+        {
+          "type": "result",
+          "settings": {
+            "quote": "Exceeding expectations at every turn with the right ingredients.",
+            "author_name": "Emma L.",
+            "rating": "4.9/5.0"
+          }
+        },
+        {
+          "type": "result",
+          "settings": {
+            "quote": "Finally something that fits my routine.",
+            "author_name": "Amir Johnson",
+            "rating": "4.8/5.0"
+          }
+        },
+        {
+          "type": "result",
+          "settings": {
+            "quote": "Insightful guidance that makes a difference in life truly.",
+            "author_name": "Michael R.",
+            "rating": "4.6/5.0"
+          }
+        },
+        {
+          "type": "result",
+          "settings": {
+            "quote": "My hair fall reduced noticeably and hair growth can be seen clearly.",
+            "author_name": "Sophia Chen",
+            "rating": "4.8/5.0"
+          }
+        },
+        {
+          "type": "result",
+          "settings": {
+            "quote": "A transformative experience with huge impact.",
+            "author_name": "James T.",
+            "rating": "4.7/5.0"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

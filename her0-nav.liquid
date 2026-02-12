@@ -1,0 +1,545 @@
+{% comment %}
+  Kanu Hero + Announcement + Center Nav (Updated Design - Playfair + Figtree)
+  With options to show/hide navbar, hero content, and background independently
+{% endcomment %}
+
+<section class="kh-wrap" style="
+  --kh-maroon: {{ section.settings.maroon }};
+  --kh-bg: {{ section.settings.page_bg }};
+  --kh-heading: {{ section.settings.heading_color }};
+  --kh-subheading: {{ section.settings.subheading_color }};
+  --kh-trust: {{ section.settings.trust_line_color }};
+  --kh-navLink: {{ section.settings.nav_link_color }};
+  --kh-text: {{ section.settings.text_color }};
+  --kh-muted: {{ section.settings.muted_color }};
+  --kh-card: {{ section.settings.card_bg }};
+  --kh-btn: {{ section.settings.btn_bg }};
+  --kh-btnText: {{ section.settings.btn_text }};
+  --kh-btn2Bg: {{ section.settings.btn2_bg }};
+  --kh-btn2Text: {{ section.settings.btn2_text }};
+  --kh-radius: {{ section.settings.radius }}px;
+  --kh-headingFont: '{{ section.settings.heading_font }}', Georgia, serif;
+  --kh-bodyFont: '{{ section.settings.body_font }}', -apple-system, sans-serif;
+  --kh-headingSize: {{ section.settings.heading_size }}px;
+  --kh-subheadingSize: {{ section.settings.subheading_size }}px;
+  --kh-navSize: {{ section.settings.nav_font_size }}px;
+">
+  {%- if section.settings.show_announcement and section.settings.announcement_text != blank -%}
+    <div class="kh-announce" role="region" aria-label="Announcement">
+      <div class="kh-container">
+        <div class="kh-announce__text">{{ section.settings.announcement_text }}</div>
+      </div>
+    </div>
+  {%- endif -%}
+
+    <div class="kh-hero {% unless section.settings.show_hero_content %}kh-hero--navbar-only{% endunless %}">
+    {% if section.settings.show_background_image %}
+      {% comment %} Count slides that have an image (so we only show slideshow when there are real slides) {% endcomment %}
+      {% assign slide_count = 0 %}
+      {% for block in section.blocks %}
+        {% if block.type == 'slide' and block.settings.slide_image != blank %}
+          {% assign slide_count = slide_count | plus: 1 %}
+        {% endif %}
+      {% endfor %}
+
+      <div class="kh-hero__bg">
+        {% if section.settings.enable_slideshow and slide_count > 0 %}
+          <div class="kh-slideshow" id="kh-slideshow-{{ section.id }}" data-delay="{{ section.settings.slideshow_delay | times: 1000 }}" data-autoplay="{% if section.settings.slideshow_autoplay %}true{% else %}false{% endif %}">
+            {% for block in section.blocks %}
+              {% if block.type == 'slide' and block.settings.slide_image != blank %}
+                <div class="kh-slide {% if forloop.first %}kh-slide--active{% endif %}" data-slide-index="{{ forloop.index0 }}" {{ block.shopify_attributes }}>
+                  {% if forloop.first %}
+                    {{ block.settings.slide_image | image_url: width: 2600 | image_tag: class: 'kh-hero__img', loading: 'eager', alt: block.settings.slide_image.alt | default: 'Slide' }}
+                  {% else %}
+                    {{ block.settings.slide_image | image_url: width: 2600 | image_tag: class: 'kh-hero__img', loading: 'lazy', alt: block.settings.slide_image.alt | default: 'Slide' }}
+                  {% endif %}
+                </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+          {% if slide_count > 1 and section.settings.slideshow_show_dots %}
+            <div class="kh-slideshow-dots" aria-hidden="true">
+              {% for block in section.blocks %}
+                {% if block.type == 'slide' and block.settings.slide_image != blank %}
+                  <button type="button" class="kh-slideshow-dot {% if forloop.first %}kh-slideshow-dot--active{% endif %}" data-index="{{ forloop.index0 }}" aria-label="Go to slide {{ forloop.index }}"></button>
+                {% endif %}
+              {% endfor %}
+            </div>
+          {% endif %}
+          {% if slide_count > 1 and section.settings.slideshow_show_arrows %}
+            <button type="button" class="kh-slideshow-arrow kh-slideshow-arrow--prev" aria-label="Previous slide">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <button type="button" class="kh-slideshow-arrow kh-slideshow-arrow--next" aria-label="Next slide">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          {% endif %}
+        {% elsif section.settings.bg_image != blank %}
+          {{ section.settings.bg_image | image_url: width: 2600 | image_tag: class: 'kh-hero__img', loading: 'lazy', alt: section.settings.bg_image.alt | default: 'Hero background' }}
+        {% endif %}
+        <div class="kh-hero__overlay"></div>
+      </div>
+    {% endif %}
+
+    <div class="kh-container kh-hero__content">
+
+      <!-- HEADER (logo centered, menu below centered) -->
+      {% if section.settings.show_navbar %}
+        <header class="kh-header">
+          <div class="kh-header__logo">
+            {% if section.settings.logo != blank %}
+              <a href="{{ routes.root_url }}" class="kh-logoLink">
+                {{ section.settings.logo | image_url: width: 240 | image_tag: class: 'kh-logo', loading: 'lazy', alt: shop.name }}
+              </a>
+            {% else %}
+              <a href="{{ routes.root_url }}" class="kh-logoText">{{ shop.name }}</a>
+            {% endif %}
+          </div>
+
+          {% if section.settings.menu != blank %}
+            <nav class="kh-nav" aria-label="Main">
+              <ul class="kh-nav__list">
+                {% for link in section.settings.menu.links %}
+                  <li class="kh-nav__item">
+                    <a class="kh-nav__link" href="{{ link.url }}">{{ link.title }}</a>
+                  </li>
+                {% endfor %}
+              </ul>
+            </nav>
+          {% endif %}
+        </header>
+      {% endif %}
+
+      <!-- HERO BODY -->
+      {% if section.settings.show_hero_content %}
+        <div class="kh-body">
+          <div class="kh-body__left">
+            {% if section.settings.heading_before != blank or section.settings.heading_emphasis != blank %}
+              <h1 class="kh-title">
+                {{ section.settings.heading_before }}
+                {% if section.settings.heading_emphasis != blank %}
+                  <em>{{ section.settings.heading_emphasis }}</em>
+                {% endif %}
+              </h1>
+            {% endif %}
+
+            {% if section.settings.subheading != blank %}
+              <div class="kh-sub">{{ section.settings.subheading }}</div>
+            {% endif %}
+
+            <div class="kh-ctas">
+              {%- assign p = section.settings.product -%}
+              {%- assign v = nil -%}
+              {%- if p != blank -%}
+                {%- assign v = p.selected_or_first_available_variant -%}
+              {%- endif -%}
+
+              {%- comment -%} PRIMARY = Add to cart {%- endcomment -%}
+              {% if section.settings.primary_label != blank %}
+                {% if p != blank and v != nil %}
+                  <form method="post" action="/cart/add" class="kh-atcForm">
+                    <input type="hidden" name="id" value="{{ v.id }}">
+                    <input type="hidden" name="quantity" value="{{ section.settings.qty | default: 1 }}">
+                    <button type="submit" class="kh-btn kh-btn--primary">
+                      {{ section.settings.primary_label }}
+                    </button>
+                  </form>
+                {% else %}
+                  <a class="kh-btn kh-btn--primary" href="{{ section.settings.primary_link | default: routes.all_products_collection_url }}">
+                    {{ section.settings.primary_label }}
+                  </a>
+                {% endif %}
+              {% endif %}
+
+              {%- comment -%} SECONDARY = Quick Buy (go to checkout for selected product) {%- endcomment -%}
+              {% if section.settings.secondary_label != blank %}
+                {% if p != blank and v != nil %}
+                  <a class="kh-btn kh-btn--secondary"
+                     href="/cart/{{ v.id }}:{{ section.settings.qty | default: 1 }}?checkout">
+                    {{ section.settings.secondary_label }}
+                  </a>
+                {% else %}
+                  <a class="kh-btn kh-btn--secondary" href="{{ section.settings.secondary_link | default: routes.all_products_collection_url }}">
+                    {{ section.settings.secondary_label }}
+                  </a>
+                {% endif %}
+              {% endif %}
+            </div>
+
+            {% if section.settings.trust_line != blank %}
+              <div class="kh-trust">{{ section.settings.trust_line }}</div>
+            {% endif %}
+          </div>
+        </div>
+      {% endif %}
+
+    </div>
+  </div>
+</section>
+
+{% if section.settings.enable_slideshow and slide_count > 0 %}
+<script>
+(function() {
+  var wrap = document.getElementById('kh-slideshow-{{ section.id }}');
+  if (!wrap) return;
+  var slides = wrap.querySelectorAll('.kh-slide');
+  if (slides.length <= 1) return;
+  var parent = wrap.closest('.kh-hero__bg');
+  var dots = parent ? parent.querySelectorAll('.kh-slideshow-dot') : [];
+  var prevBtn = parent ? parent.querySelector('.kh-slideshow-arrow--prev') : null;
+  var nextBtn = parent ? parent.querySelector('.kh-slideshow-arrow--next') : null;
+  var delay = parseInt(wrap.getAttribute('data-delay') || 5000, 10);
+  var autoplay = wrap.getAttribute('data-autoplay') === 'true';
+  var current = 0;
+  var timer = null;
+
+  function goTo(index) {
+    current = (index + slides.length) % slides.length;
+    for (var i = 0; i < slides.length; i++) {
+      slides[i].classList.toggle('kh-slide--active', i === current);
+    }
+    for (var j = 0; j < dots.length; j++) {
+      dots[j].classList.toggle('kh-slideshow-dot--active', j === current);
+    }
+  }
+  function next() { goTo(current + 1); }
+  function startTimer() {
+    if (!autoplay) return;
+    clearInterval(timer);
+    timer = setInterval(next, delay);
+  }
+  function stopTimer() { clearInterval(timer); }
+
+  for (var k = 0; k < dots.length; k++) {
+    (function(idx) {
+      dots[idx].addEventListener('click', function() {
+        goTo(idx);
+        startTimer();
+      });
+    })(k);
+  }
+  if (prevBtn) {
+    prevBtn.addEventListener('click', function() {
+      goTo(current - 1);
+      startTimer();
+    });
+  }
+  if (nextBtn) {
+    nextBtn.addEventListener('click', function() {
+      next();
+      startTimer();
+    });
+  }
+  if (parent) {
+    parent.addEventListener('mouseenter', stopTimer);
+    parent.addEventListener('mouseleave', startTimer);
+  }
+  startTimer();
+})();
+</script>
+{% endif %}
+
+<style>
+  /* Import Playfair Display and Figtree fonts */
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Figtree:wght@400;500;600;700&display=swap');
+
+  /* Make sure Shopify section padding doesn't break the full-bleed look */
+  #shopify-section-{{ section.id }}{ padding:0 !important; margin:0 !important; }
+
+  .kh-wrap{ 
+    background: var(--kh-bg); 
+    color: var(--kh-text);
+    font-family: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  .kh-container{
+    width: min(1200px, calc(100% - 48px));
+    margin: 0 auto;
+  }
+
+  /* Announcement */
+  .kh-announce{
+    background: var(--kh-maroon);
+    color: #fff;
+    padding: 14px 0;
+    font-size: 14px;
+    letter-spacing: .2px;
+    text-align: center;
+    font-family: var(--kh-bodyFont);
+  }
+  .kh-announce__text{ opacity: .95; }
+
+  /* Hero */
+  .kh-hero{
+    position: relative;
+    min-height: {{ section.settings.min_height }}px;
+    display: block;
+    overflow: hidden;
+  }
+
+  /* Navbar-only mode (no hero content) */
+  .kh-hero--navbar-only{
+    min-height: auto;
+    background: var(--kh-bg);
+  }
+
+  .kh-hero__bg{
+    position:absolute; inset:0;
+  }
+
+  /* Slideshow */
+  .kh-slideshow {
+    position: absolute;
+    inset: 0;
+  }
+  .kh-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.8s ease;
+  }
+  .kh-slide--active {
+    opacity: 1;
+    visibility: visible;
+    z-index: 1;
+  }
+  .kh-slide .kh-hero__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur({{ section.settings.bg_blur }}px);
+    transform: scale(1.08);
+    opacity: {{ section.settings.bg_opacity | divided_by: 100.0 }};
+  }
+  .kh-slideshow-dots {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+  }
+  .kh-slideshow-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.8);
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+  .kh-slideshow-dot:hover {
+    background: rgba(255,255,255,0.5);
+  }
+  .kh-slideshow-dot--active {
+    background: #fff;
+  }
+  .kh-slideshow-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.3);
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease;
+  }
+  .kh-slideshow-arrow:hover {
+    background: rgba(0,0,0,0.5);
+  }
+  .kh-slideshow-arrow--prev { left: 20px; }
+  .kh-slideshow-arrow--next { right: 20px; }
+
+  .kh-hero__img{
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur({{ section.settings.bg_blur }}px);
+    transform: scale(1.08);
+    opacity: {{ section.settings.bg_opacity | divided_by: 100.0 }};
+  }
+
+  .kh-hero__overlay{
+    position:absolute; inset:0;
+    background: rgba(0,0,0, {{ section.settings.overlay_opacity | divided_by: 100.0 }});
+  }
+
+  .kh-hero__content{
+    position: relative;
+    padding: 40px 0 60px;
+  }
+
+  .kh-hero--navbar-only .kh-hero__content{
+    padding: 30px 0;
+  }
+
+  /* Header */
+  .kh-header{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding-top: 10px;
+  }
+
+  .kh-logo{ 
+    max-width: 180px; 
+    height: auto; 
+    display: block;
+  }
+  .kh-logoLink{ 
+    display: inline-block;
+    line-height: 0;
+  }
+  .kh-logoText{
+    font-size: 36px;
+    font-weight: 700;
+    text-decoration: none;
+    color: #fff;
+    font-family: var(--kh-headingFont);
+  }
+
+  .kh-hero--navbar-only .kh-logoText{
+    color: var(--kh-text);
+  }
+  
+  /* Logo color in navbar-only mode */
+  .kh-hero--navbar-only .kh-logo{
+    filter: none;
+  }
+
+  .kh-nav__list{
+    list-style: none;
+    padding: 0; margin: 0;
+    display: flex;
+    gap: 34px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .kh-nav__link{
+    color: var(--kh-navLink);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: var(--kh-navSize);
+    font-family: var(--kh-bodyFont);
+    transition: opacity 0.2s ease;
+  }
+  
+  .kh-hero--navbar-only .kh-nav__link{
+    color: var(--kh-text);
+  }
+
+  .kh-nav__link:hover{
+    opacity: 0.8;
+  }
+
+  /* Body */
+  .kh-body{
+    margin-top: 70px;
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+
+  .kh-body__left{
+    max-width: 560px;
+    color: #fff;
+  }
+
+  .kh-title{
+    margin: 0 0 16px 0;
+    font-size: clamp(30px, 4vw, var(--kh-headingSize));
+    line-height: 1.2;
+    font-weight: 400;
+    letter-spacing: -.3px;
+    font-family: var(--kh-headingFont);
+    color: var(--kh-heading);
+  }
+  
+  .kh-title em{
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  .kh-sub{
+    max-width: 50ch;
+    font-size: var(--kh-subheadingSize);
+    line-height: 1.7;
+    color: var(--kh-subheading);
+    margin-bottom: 26px;
+    font-family: var(--kh-bodyFont);
+    font-weight: 400;
+  }
+
+  .kh-ctas{
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+
+  .kh-atcForm{ margin: 0; }
+
+  .kh-btn{
+    border-radius: 10px;
+    padding: 12px 24px;
+    font-weight: 600;
+    font-size: 14.5px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none !important;
+    border: none;
+    cursor: pointer;
+    font-family: var(--kh-bodyFont);
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+
+  .kh-btn--primary{
+    background: var(--kh-btn);
+    color: var(--kh-btnText);
+    box-shadow: 0 4px 12px rgba(0,0,0,.22);
+  }
+
+  .kh-btn--secondary{
+    background: var(--kh-btn2Bg);
+    color: var(--kh-btn2Text);
+    box-shadow: 0 4px 12px rgba(0,0,0,.14);
+  }
+
+  .kh-btn:hover{ 
+    opacity: .9;
+    transform: translateY(-1px);
+  }
+
+  .kh-trust{
+    margin-top: 22px;
+    color: var(--kh-trust);
+    font-size: 13.5px;
+    font-style: italic;
+    font-family: var(--kh-bodyFont);
+    font-weight: 400;
+  }
+
+  @media (max-width: 900px){
+    .kh-container{ width: min(1200px, calc(100% - 32px)); }
+    .kh-body{ margin-top: 46px; }
+    .kh-nav__list{ gap: 18px; flex-wrap: wrap; }
+    .kh-title{ font-size: clamp(28px, 6vw, 40px); }
+  }
+</style>

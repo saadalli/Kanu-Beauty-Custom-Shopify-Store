@@ -1,0 +1,106 @@
+{% comment %}
+  Hero Nav section - renders the hero + nav snippet. Schema here so theme editor shows settings and slide blocks.
+{% endcomment %}
+{% render 'her0-nav', section: section %}
+
+{% schema %}
+{
+  "name": "Kanu Hero + Nav",
+  "tag": "section",
+  "class": "section-hero-nav",
+  "settings": [
+    { "type": "header", "content": "Announcement" },
+    { "type": "checkbox", "id": "show_announcement", "label": "Show announcement bar", "default": true },
+    { "type": "text", "id": "announcement_text", "label": "Announcement text", "default": "Free Shipping on All Orders — Limited Time" },
+    { "type": "color", "id": "maroon", "label": "Announcement background", "default": "#7B2130" },
+
+    { "type": "header", "content": "Section Visibility" },
+    { "type": "checkbox", "id": "show_navbar", "label": "Show navigation bar", "default": true },
+    { "type": "checkbox", "id": "show_hero_content", "label": "Show hero content (heading, text, buttons)", "default": true },
+    { "type": "checkbox", "id": "show_background_image", "label": "Show background image", "default": true },
+    { "type": "paragraph", "content": "Tip: Uncheck 'Show hero content' and 'Show background image' to display only the navbar for other pages." },
+
+    { "type": "header", "content": "Header" },
+    { "type": "image_picker", "id": "logo", "label": "Logo" },
+    { "type": "link_list", "id": "menu", "label": "Menu" },
+
+    { "type": "header", "content": "Hero background & Slideshow" },
+    { "type": "paragraph", "content": "Add 'Slideshow slide' blocks below and pick an image for each. Then turn on 'Enable slideshow' to use them. Otherwise the single background image is used." },
+    { "type": "checkbox", "id": "enable_slideshow", "label": "Enable slideshow", "default": false },
+    { "type": "range", "id": "slideshow_delay", "label": "Slideshow delay (seconds)", "min": 3, "max": 10, "step": 1, "default": 5 },
+    { "type": "checkbox", "id": "slideshow_autoplay", "label": "Autoplay slideshow", "default": true },
+    { "type": "checkbox", "id": "slideshow_show_dots", "label": "Show slide dots", "default": true },
+    { "type": "checkbox", "id": "slideshow_show_arrows", "label": "Show prev/next arrows", "default": true },
+    { "type": "image_picker", "id": "bg_image", "label": "Background image (used when slideshow is off or no slides)" },
+    { "type": "range", "id": "bg_blur", "label": "Background blur", "min": 0, "max": 14, "step": 1, "default": 6 },
+    { "type": "range", "id": "bg_opacity", "label": "Image opacity", "min": 10, "max": 100, "step": 5, "default": 65 },
+    { "type": "range", "id": "overlay_opacity", "label": "Dark overlay", "min": 0, "max": 80, "step": 5, "default": 20 },
+    { "type": "range", "id": "min_height", "label": "Section height (px)", "min": 420, "max": 820, "step": 10, "default": 640 },
+
+    { "type": "header", "content": "Hero text" },
+    { "type": "text", "id": "heading_before", "label": "Heading (before italic)", "default": "Root Reboot™, Where Heritage Meets " },
+    { "type": "text", "id": "heading_emphasis", "label": "Heading (italic word)", "default": "Hair Wellness" },
+    { "type": "textarea", "id": "subheading", "label": "Subheading", "default": "A time-honored oil ritual, reimagined for stronger roots, healthier growth, and visible results." },
+    { "type": "text", "id": "trust_line", "label": "Trust line", "default": "Free shipping • Easy returns • Secure checkout" },
+
+    { "type": "header", "content": "Buttons" },
+    { "type": "product", "id": "product", "label": "Product for Add to Cart / Quick Buy" },
+    { "type": "range", "id": "qty", "label": "Quantity", "min": 1, "max": 5, "step": 1, "default": 1 },
+    { "type": "text", "id": "primary_label", "label": "Primary button label", "default": "Add to Cart" },
+    { "type": "url", "id": "primary_link", "label": "Primary fallback link (if no product selected)" },
+    { "type": "text", "id": "secondary_label", "label": "Secondary button label (leave empty to hide)", "default": "Quick Buy" },
+    { "type": "url", "id": "secondary_link", "label": "Secondary fallback link (if no product selected)" },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "page_bg", "label": "Page background", "default": "#F6F2EE" },
+    { "type": "color", "id": "heading_color", "label": "Hero heading color", "default": "#FFFFFF" },
+    { "type": "color", "id": "subheading_color", "label": "Hero subheading color", "default": "#FFFFFF" },
+    { "type": "color", "id": "trust_line_color", "label": "Trust line color", "default": "#FFFFFF" },
+    { "type": "color", "id": "nav_link_color", "label": "Navigation link color", "default": "#FFFFFF" },
+    { "type": "color", "id": "text_color", "label": "Text color (navbar-only mode)", "default": "#1F2A44" },
+    { "type": "color", "id": "muted_color", "label": "Muted color", "default": "#5A667A" },
+    { "type": "color", "id": "card_bg", "label": "Card bg (unused)", "default": "#FFFFFF" },
+    { "type": "color", "id": "btn_bg", "label": "Primary button bg", "default": "#912643" },
+    { "type": "color", "id": "btn_text", "label": "Primary button text", "default": "#FFFFFF" },
+    { "type": "color", "id": "btn2_bg", "label": "Secondary button bg", "default": "#C73756" },
+    { "type": "color", "id": "btn2_text", "label": "Secondary button text", "default": "#FFFFFF" },
+    { "type": "range", "id": "radius", "label": "Radius", "min": 0, "max": 40, "step": 1, "default": 12 },
+
+    { "type": "header", "content": "Typography" },
+    { "type": "select", "id": "heading_font", "label": "Heading font", "options": [
+      { "value": "Playfair Display", "label": "Playfair Display (Serif)" },
+      { "value": "Georgia", "label": "Georgia (Serif)" },
+      { "value": "Figtree", "label": "Figtree (Sans-serif)" },
+      { "value": "Arial", "label": "Arial (Sans-serif)" }
+    ], "default": "Playfair Display" },
+    { "type": "select", "id": "body_font", "label": "Body & navigation font", "options": [
+      { "value": "Figtree", "label": "Figtree (Sans-serif)" },
+      { "value": "Arial", "label": "Arial (Sans-serif)" },
+      { "value": "Helvetica", "label": "Helvetica (Sans-serif)" },
+      { "value": "Georgia", "label": "Georgia (Serif)" }
+    ], "default": "Figtree" },
+    { "type": "range", "id": "heading_size", "label": "Heading font size", "min": 24, "max": 72, "step": 2, "unit": "px", "default": 48 },
+    { "type": "range", "id": "subheading_size", "label": "Subheading font size", "min": 12, "max": 24, "step": 0.5, "unit": "px", "default": 15.5 },
+    { "type": "range", "id": "nav_font_size", "label": "Navigation font size", "min": 12, "max": 20, "step": 0.5, "unit": "px", "default": 16 }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slideshow slide",
+      "settings": [
+        { "type": "image_picker", "id": "slide_image", "label": "Slide image" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Kanu Hero + Nav",
+      "blocks": [
+        { "type": "slide" },
+        { "type": "slide" },
+        { "type": "slide" }
+      ]
+    }
+  ]
+}
+{% endschema %}

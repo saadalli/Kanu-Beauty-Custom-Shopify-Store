@@ -1,0 +1,178 @@
+{% comment %}
+  Product Description Section - Matches Figma Design
+  Usage: {% render 'product-description-section', product: product %}
+  
+  Supports dynamic content via product metafields:
+  - product.metafields.custom.product_description
+  - product.metafields.custom.made_with_ingredients (JSON array)
+  - product.metafields.custom.how_to_use
+  - product.metafields.custom.full_ingredients_list
+{% endcomment %}
+
+<style>
+  .product-description-section {
+    background-color: #fbfcfc;
+    padding: 2rem;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    color: #333;
+    line-height: 1.6;
+    max-width: 100%;
+  }
+
+  .product-description-section__shipping-banner {
+    text-align: center;
+    color: #666;
+    font-size: 0.875rem;
+    font-weight: 400;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #e0e0e0;
+  }
+
+  .product-description-section__shipping-banner span {
+    color: #666;
+  }
+
+  .product-description-section__section {
+    margin-bottom: 2rem;
+  }
+
+  .product-description-section__section:last-child {
+    margin-bottom: 0;
+  }
+
+  .product-description-section__heading {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 0.75rem;
+    margin-top: 0;
+  }
+
+  .product-description-section__content {
+    font-size: 1rem;
+    font-weight: 400;
+    color: #333;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  .product-description-section__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .product-description-section__list-item {
+    margin-bottom: 0.5rem;
+    padding-left: 0;
+  }
+
+  .product-description-section__list-item:last-child {
+    margin-bottom: 0;
+  }
+
+  .product-description-section__ingredient-name {
+    font-weight: 600;
+    color: #333;
+  }
+
+  .product-description-section__ingredient-benefit {
+    font-weight: 400;
+    color: #333;
+  }
+
+  .product-description-section__ingredients-list {
+    font-size: 1rem;
+    font-weight: 400;
+    color: #333;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  @media screen and (max-width: 749px) {
+    .product-description-section {
+      padding: 1.5rem;
+    }
+  }
+</style>
+
+<div class="product-description-section">
+  {% comment %} Shipping Banner {% endcomment %}
+  <div class="product-description-section__shipping-banner">
+    <span>Free shipping • Easy returns • Secure checkout</span>
+  </div>
+
+  {% comment %} Product Description {% endcomment %}
+  {%- assign product_description = product.metafields.custom.product_description | default: product.description | default: "A luxurious, small-batch blend inspired by timeless South Asian hair rituals — where oiling was an act of both care and connection. Root Reboot is designed to nourish the scalp, support stronger roots, and help restore balance through consistent use." -%}
+  
+  {%- if product_description != blank -%}
+    <div class="product-description-section__section">
+      <h2 class="product-description-section__heading">Product Description</h2>
+      <div class="product-description-section__content">
+        {{ product_description }}
+      </div>
+    </div>
+  {%- endif -%}
+
+  {% comment %} Made with Section {% endcomment %}
+  {%- assign made_with_ingredients = product.metafields.custom.made_with_ingredients -%}
+  {%- if made_with_ingredients != blank -%}
+    <div class="product-description-section__section">
+      <h2 class="product-description-section__heading">Made with</h2>
+      <ul class="product-description-section__list">
+        {%- for ingredient in made_with_ingredients -%}
+          <li class="product-description-section__list-item">
+            <span class="product-description-section__ingredient-name">{{ ingredient.name }}</span> — <span class="product-description-section__ingredient-benefit">{{ ingredient.benefit }}</span>
+          </li>
+        {%- endfor -%}
+      </ul>
+    </div>
+  {%- else -%}
+    {% comment %} Default ingredients if metafields not set {% endcomment %}
+    <div class="product-description-section__section">
+      <h2 class="product-description-section__heading">Made with</h2>
+      <ul class="product-description-section__list">
+        <li class="product-description-section__list-item">
+          <span class="product-description-section__ingredient-name">Jojoba Oil</span> — <span class="product-description-section__ingredient-benefit">helps moisturize the scalp and support a balanced feel</span>
+        </li>
+        <li class="product-description-section__list-item">
+          <span class="product-description-section__ingredient-name">Amla Extract</span> — <span class="product-description-section__ingredient-benefit">traditionally used to nourish and promote natural shine</span>
+        </li>
+        <li class="product-description-section__list-item">
+          <span class="product-description-section__ingredient-name">Rosemary</span> — <span class="product-description-section__ingredient-benefit">known for supporting healthier-looking hair growth</span>
+        </li>
+        <li class="product-description-section__list-item">
+          <span class="product-description-section__ingredient-name">Castor Oil</span> — <span class="product-description-section__ingredient-benefit">commonly used to boost shine and help seal in moisture</span>
+        </li>
+        <li class="product-description-section__list-item">
+          <span class="product-description-section__ingredient-name">Black Seed Oil</span> — <span class="product-description-section__ingredient-benefit">traditionally used to soothe and comfort the scalp</span>
+        </li>
+      </ul>
+    </div>
+  {%- endif -%}
+
+  {% comment %} How to use Section {% endcomment %}
+  {%- assign how_to_use = product.metafields.custom.how_to_use | default: "Apply a few drops directly to your scalp and massage gently. Leave on for 30–60 minutes (or overnight), then wash as usual. Use 2–3 times a week for best results." -%}
+  
+  {%- if how_to_use != blank -%}
+    <div class="product-description-section__section">
+      <h2 class="product-description-section__heading">How to use</h2>
+      <p class="product-description-section__content">
+        {{ how_to_use }}
+      </p>
+    </div>
+  {%- endif -%}
+
+  {% comment %} Ingredients Section {% endcomment %}
+  {%- assign full_ingredients = product.metafields.custom.full_ingredients_list | default: "Simmondsia Chinensis Seed Oil, Ricinus Communis Seed Oil, Nigella Sativa Seed Oil, Rosmarinus Officinalis Leaf Extract, Emblica Officinalis Fruit Extract, Tocopherol, Jasminum Officinale Oil" -%}
+  
+  {%- if full_ingredients != blank -%}
+    <div class="product-description-section__section">
+      <h2 class="product-description-section__heading">Ingredients</h2>
+      <p class="product-description-section__ingredients-list">
+        {{ full_ingredients }}
+      </p>
+    </div>
+  {%- endif -%}
+</div>
